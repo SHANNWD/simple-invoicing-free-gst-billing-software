@@ -331,9 +331,8 @@ test.describe('Invoices', () => {
     const lineItems = page.locator('.line-item');
     const countBefore = await lineItems.count();
 
-    // Remove the last line item
-    // The row action is an icon button now — matched by its accessible name.
-    await page.locator('.line-item').last().locator('button[aria-label^="Remove line item"]').click();
+    // Only the visible Remove control is available at each breakpoint.
+    await lineItems.last().getByRole('button', { name: /^Remove line item \d+$/ }).click();
     await expect(page.locator('.line-item')).toHaveCount(countBefore - 1);
   });
 

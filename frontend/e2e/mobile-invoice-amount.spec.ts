@@ -88,6 +88,18 @@ test('desktop preserves the original separate Remove column', async ({ page }) =
   expect((await remove.boundingBox())!.x).toBeGreaterThan((await line.locator('.line-item__amount').boundingBox())!.x);
 });
 
+for (const width of [390, 1440]) {
+  test(`removes the last invoice line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await loadComposer(page, 'light');
+    await page.getByRole('button', { name: 'Add line item', exact: true }).click();
+    const lineItems = page.locator('.line-item');
+    await expect(lineItems).toHaveCount(2);
+    await lineItems.last().getByRole('button', { name: /^Remove line item \d+$/ }).click();
+    await expect(lineItems).toHaveCount(1);
+  });
+}
+
 test('the ledger invoice modal also keeps the amount apart from Remove at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await loadComposer(page, 'light', '/ledgers/1');
